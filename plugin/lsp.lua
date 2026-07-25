@@ -26,10 +26,13 @@ vim.lsp.enable({
   "buf_ls",
   "clangd",
   "gopls",
+  "hls",
   "jsonls",
   "lua_ls",
   "neocmakelsp",
+  "nil_ls",
   "pyright",
+  "starpls",
   "taplo",
   "ts_ls",
   "yamlls",
@@ -80,33 +83,36 @@ void.event.on("LspAttach", function(args)
     { "gls", vim.lsp.buf.document_symbol, desc = "lsp: document symbol" },
     { "glS", vim.lsp.buf.workspace_symbol, desc = "lsp: workspace symbol" },
 
-    -- codelens
-    { "<leader>ll", vim.lsp.codelens.run, desc = "lsp: run codelens" },
-
     -- code actions
     { "<leader>la", vim.lsp.buf.code_action, desc = "lsp: code action" },
     { "<leader>lr", vim.lsp.buf.rename, desc = "lsp: rename" },
+    { "<leader>lf", vim.lsp.buf.format, desc = "lsp: format", mode = { "n", "v" } },
+
+    -- inlay hints
     {
       "<leader>lh",
       function()
         local is_enabled = vim.lsp.inlay_hint.is_enabled({ bufnr = bufnr })
-        vim.lsp.inlay_hint.enable(not is_enabled)
+        vim.lsp.inlay_hint.enable(not is_enabled, { bufnr = bufnr })
       end,
       desc = "lsp: toggle inlay hints",
     },
-    { "<leader>lf", vim.lsp.buf.format, desc = "lsp: format", mode = { "n", "v" } },
+
+    -- codelens
+    { "<leader>ll", vim.lsp.codelens.run, desc = "lsp: run codelens" },
+
+    -- semantic tokens
+    {
+      "<leader>ls",
+      function()
+        local is_enabled = vim.lsp.semantic_tokens.is_enabled({ bufnr = bufnr })
+        vim.lsp.semantic_tokens.enable(not is_enabled, { bufnr = bufnr })
+      end,
+      desc = "lsp: toggle inlay hints",
+    },
 
     -- assist
     { "K", vim.lsp.buf.hover, desc = "lsp: hover" },
     { "<c-s>", vim.lsp.buf.signature_help, desc = "lsp: signature help", mode = { "n", "i" } },
   })
 end, { group = "lsp" })
-
--- commands
-vim.api.nvim_create_user_command("LspInfo", function(_)
-  vim.cmd.checkhealth("vim.lsp")
-end, { desc = "lsp: check health" })
-
-vim.api.nvim_create_user_command("LspLog", function(_)
-  vim.cmd.tabnew(vim.lsp.log.get_filename())
-end, { desc = "lsp: open logs file" })

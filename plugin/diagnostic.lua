@@ -15,6 +15,9 @@ vim.diagnostic.config({
       return icons.prefix
     end,
   },
+  float = {
+    source = true,
+  },
   severity_sort = true,
   signs = {
     text = {

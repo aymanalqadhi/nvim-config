@@ -1,92 +1,53 @@
-local function run_with_env(cb)
-  if vim.g.go_env then
-    cb(vim.g.go_env)
-    return
+local function get_go_dirs()
+  if not vim.g.go_env then
+    local cmd = { "go", "env", "GOROOT", "GOMODCACHE" }
+    local opt = { text = true, stderr = false }
+
+    vim.system(cmd, opt, function(out)
+      if out.code == 0 then
+        local vars = vim.split(out.stdout, "\n", {
+          plain = true,
+          trimempty = false,
+        })
+        assert(#vars >= 2, "output must contain two lines")
+        vim.g.go_env = {
+          std_lib = vars[1] .. "/src",
+          mod_cache = vars[2],
+        }
+      end
+    end)
   end
 
-  local cmd = { "go", "env", "GOROOT", "GOMODCACHE" }
-  local opt = { text = true, stderr = false }
-
-  vim.system(cmd, opt, function(out)
-    if out.code == 0 then
-      local vars = vim.split(out.stdout, "\n", {
-        plain = true,
-        trimempty = false,
-      })
-      assert(#vars >= 2, "output must contain two lines")
-      vim.g.go_env = {
-        root = vars[1],
-        mod_cache = vars[2],
-      }
-    end
-
-    vim.schedule(function()
-      cb(vim.g.go_env)
-    end)
-  end)
+  return vim.g.go_env
 end
 
+---@type vim.lsp.Config
 return {
   cmd = { "gopls" },
-  filetypes = { "go", "gomod", "gowork", "gosum", "gotmpl" },
+  filetypes = { "go", "gomod", "gowork", "gotmpl" },
 
   root_dir = function(bufnr, on_dir)
-    local fname = vim.api.nvim_buf_get_name(bufnr)
+    local file = vim.api.nvim_buf_get_name(bufnr)
+    local dirs = get_go_dirs()
 
-    run_with_env(function(env)
-      if vim.startswith(fname, env.root) or vim.startswith(fname, env.mod_cache) then
-        local clients = vim.lsp.get_clients({ name = "gopls" })
-        if #clients > 0 then
-          on_dir(clients[#clients].config.root_dir)
-          return
-        end
+    if dirs and (vim.startswith(file, dirs.mod_cache) or vim.startswith(file, dirs.std_lib)) then
+      local clients = vim.lsp.get_clients({ name = "gopls" })
+      if #clients > 0 then
+        on_dir(clients[#clients].config.root_dir)
+        return
       end
+    end
 
-      on_dir(vim.fs.root(fname, { "go.mod", "go.work", ".git" }))
-    end)
+    on_dir(vim.fs.root(file, { "go.work", "go.mod", ".git" }))
   end,
-
-  capabilities = {
-    textDocument = {
-      completion = {
-        completionItem = {
-          commitCharactersSupport = true,
-          deprecatedSupport = true,
-          documentationFormat = { "markdown", "plaintext" },
-          preselectSupport = true,
-          insertReplaceSupport = true,
-          labelDetailsSupport = true,
-          snippetSupport = true,
-          resolveSupport = {
-            properties = {
-              "documentation",
-              "details",
-              "additionalTextEdits",
-            },
-          },
-        },
-        contextSupport = true,
-        dynamicRegistration = true,
-      },
-    },
-  },
 
   settings = {
     gopls = {
-      analyses = {
-        unreachable = true,
-        nilness = true,
-        unusedparams = true,
-        useany = true,
-        unusedwrite = true,
-        ST1003 = true,
-        undeclaredname = true,
-        fillreturns = true,
-        nonewvars = true,
-        fieldalignment = true,
-        shadow = true,
-      },
+      -- fomatting
+      gofumpt = true,
 
+      -- ui
+      semanticTokens = true,
       codelenses = {
         gc_details = false,
         generate = true,
@@ -98,6 +59,22 @@ return {
         vendor = true,
       },
 
+      -- completion
+      usePlaceholders = true,
+
+      -- diagnostics
+      analyses = {
+        ST1000 = false,
+        appendclipped = true,
+        fieldalignment = false,
+        nonewvars = true,
+        slicesdelete = true,
+        undeclaredname = true,
+        unreachable = true,
+      },
+      staticcheck = true,
+
+      -- inlay hints
       hints = {
         assignVariableTypes = true,
         compositeLiteralFields = true,
@@ -107,12 +84,6 @@ return {
         parameterNames = true,
         rangeVariableTypes = true,
       },
-
-      usePlaceholders = true,
-      completeUnimported = true,
-      staticcheck = true,
-      gofumpt = true,
-      semanticTokens = true,
     },
   },
 }

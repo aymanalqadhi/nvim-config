@@ -71,6 +71,14 @@ return {
         nowait = true,
         desc = "oil: find files in the current directory",
       },
+      ["<leader>o/"] = {
+        function()
+          require("telescope.builtin").live_grep({
+            cwd = require("oil").get_current_dir(),
+          })
+        end,
+        desc = "oil: live grep in the current directory",
+      },
 
       -- terminal
       ["\\"] = {
