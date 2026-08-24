@@ -2,7 +2,7 @@ return {
   {
     "mrcjkb/rustaceanvim",
 
-    version = "^6",
+    version = "^9",
     lazy = false,
 
     init = function()
