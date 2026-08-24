@@ -30,6 +30,17 @@ return {
           require_cwd = true,
         },
       },
+      bzl = {
+        {
+          "buildifier",
+          cwd = function(args)
+            return vim.fs.root(
+              args.file,
+              { "MODULE.bazel", "WORKSPACE.bazel", "WORKSPACE", "BUILD.bazel", "BUILD" }
+            )
+          end,
+        },
+      },
     }
 
     void.event.on({ "BufEnter", "BufWritePost" }, function(args)
