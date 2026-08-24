@@ -4,6 +4,7 @@ local opt = vim.opt
 opt.clipboard = "unnamedplus"
 opt.mouse = "a"
 opt.formatoptions:remove("o")
+opt.exrc = true
 
 -- behaviour
 opt.inccommand = "split"

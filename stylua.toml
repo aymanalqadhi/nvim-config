@@ -1,6 +1,8 @@
+syntax = "Lua51"
 indent_type = "Spaces"
 indent_width = 2
 column_width = 100
+quote_style = "AutoPreferDouble"
 
 [sort_requires]
 enabled = true
