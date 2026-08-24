@@ -1,7 +1,7 @@
 return {
   cmd = { "neocmakelsp", "stdio" },
   filetypes = { "cmake" },
-  root_markers = { "build", "cmake", ".git" },
+  root_markers = { "build", "cmake" },
   workspace_required = false,
   capabilities = {
     textDocument = {

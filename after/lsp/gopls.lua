@@ -3,19 +3,18 @@ local function get_go_dirs()
     local cmd = { "go", "env", "GOROOT", "GOMODCACHE" }
     local opt = { text = true, stderr = false }
 
-    vim.system(cmd, opt, function(out)
-      if out.code == 0 then
-        local vars = vim.split(out.stdout, "\n", {
-          plain = true,
-          trimempty = false,
-        })
-        assert(#vars >= 2, "output must contain two lines")
-        vim.g.go_env = {
-          std_lib = vars[1] .. "/src",
-          mod_cache = vars[2],
-        }
-      end
-    end)
+    vim
+      .system(cmd, opt, function(out)
+        if out.code == 0 then
+          local vars = vim.split(out.stdout, "\n", { plain = true, trimempty = false })
+          assert(#vars >= 2, "output must contain two lines")
+          vim.g.go_env = {
+            std_lib = vim.fs.joinpath(vars[1], "src"),
+            mod_cache = vars[2],
+          }
+        end
+      end)
+      :wait()
   end
 
   return vim.g.go_env
@@ -24,12 +23,10 @@ end
 ---@type vim.lsp.Config
 return {
   cmd = { "gopls" },
-  filetypes = { "go", "gomod", "gowork", "gotmpl" },
-
+  filetypes = { "go", "gomod", "gowork" },
   root_dir = function(bufnr, on_dir)
     local file = vim.api.nvim_buf_get_name(bufnr)
     local dirs = get_go_dirs()
-
     if dirs and (vim.startswith(file, dirs.mod_cache) or vim.startswith(file, dirs.std_lib)) then
       local clients = vim.lsp.get_clients({ name = "gopls" })
       if #clients > 0 then
@@ -37,9 +34,8 @@ return {
         return
       end
     end
-
-    on_dir(vim.fs.root(file, { "go.work", "go.mod", ".git" }))
-  end,
+    on_dir(vim.fs.root(file, { "go.work", "go.mod" }))
+  end or nil,
 
   settings = {
     gopls = {
@@ -61,6 +57,7 @@ return {
 
       -- completion
       usePlaceholders = true,
+      completeUnimported = true,
 
       -- diagnostics
       analyses = {
