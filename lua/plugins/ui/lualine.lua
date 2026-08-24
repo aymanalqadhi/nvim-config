@@ -117,12 +117,17 @@ return {
                 return ""
               end
 
-              local names = {}
+              local counts = {}
               for _, client in pairs(clients) do
-                table.insert(names, client.name)
+                counts[client.name] = (counts[client.name] or 0) + 1
               end
 
-              return icons.Cog .. " " .. table.concat(names, ", ")
+              local labels = {}
+              for name, count in pairs(counts) do
+                table.insert(labels, count == 1 and name or name .. "×" .. tostring(count))
+              end
+
+              return icons.Cog .. " " .. table.concat(labels, ", ")
             end,
             color = { gui = "bold" },
           },

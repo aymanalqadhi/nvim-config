@@ -86,7 +86,12 @@ void.event.on("LspAttach", function(args)
     -- code actions
     { "<leader>la", vim.lsp.buf.code_action, desc = "lsp: code action" },
     { "<leader>lr", vim.lsp.buf.rename, desc = "lsp: rename" },
-    { "<leader>lf", vim.lsp.buf.format, desc = "lsp: format", mode = { "n", "v" } },
+    {
+      "<leader>lf",
+      vim.lsp.buf.format,
+      desc = "lsp: format",
+      mode = { "n", "v" },
+    },
 
     -- inlay hints
     {
