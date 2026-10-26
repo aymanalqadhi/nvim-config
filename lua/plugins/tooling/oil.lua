@@ -1,17 +1,42 @@
+local icons = void.config.icons
+
 return {
   "stevearc/oil.nvim",
 
   dependencies = {
-    "nvim-tree/nvim-web-devicons",
+    "nvim-mini/mini.icons",
     "nvim-telescope/telescope.nvim",
     "akinsho/toggleterm.nvim",
     {
       "malewicz1337/oil-git.nvim",
-      dependencies = { "stevearc/oil.nvim" },
       opts = {
         show_file_highlights = true,
-        show_directory_highlights = false,
+        show_directory_highlights = true,
         show_ignored_files = true,
+        show_branch = true,
+        branch_format = void.config.icons.git.Branch .. " %s",
+        symbols = {
+          file = {
+            added = icons.git.Added,
+            modified = icons.git.Modified,
+            renamed = "",
+            deleted = icons.git.Removed,
+            copied = icons.kinds.Reference,
+            conflict = icons.diagnostics.signs.Error,
+            untracked = icons.Question,
+            ignored = "",
+          },
+          directory = {
+            added = icons.buffer.NewFile,
+            modified = icons.buffer.Modified,
+            renamed = "",
+            deleted = icons.buffer.Readonly,
+            copied = icons.kinds.Reference,
+            conflict = icons.diagnostics.signs.Error,
+            untracked = icons.Question,
+            ignored = "",
+          },
+        },
       },
     },
   },
@@ -25,8 +50,6 @@ return {
     default_file_explorer = true,
     watch_for_changes = true,
     skip_confirm_for_simple_edits = true,
-
-    columns = { "icon", "size", "mime" },
     view_options = { show_hidden = true },
 
     use_default_keymaps = false,

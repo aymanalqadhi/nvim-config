@@ -2,9 +2,9 @@ return {
   {
     "saghen/blink.cmp",
 
-    version = "*",
     dependencies = {
       "rafamadriz/friendly-snippets",
+      "saghen/blink.lib",
       {
         "saghen/blink.compat",
         version = "2.*",
@@ -14,6 +14,10 @@ return {
     },
 
     event = "InsertEnter",
+
+    build = function()
+      require("blink.cmp").build():pwait()
+    end,
 
     opts = {
       appearance = {
@@ -78,7 +82,19 @@ return {
             },
           },
         },
-        ghost_text = { enabled = true },
+        ghost_text = {
+          enabled = true,
+          show_with_menu = true,
+          show_without_menu = true,
+          show_with_selection = true,
+          show_without_selection = false,
+        },
+        list = {
+          selection = {
+            preselect = true,
+            auto_insert = true,
+          },
+        },
       },
 
       sources = {
@@ -90,13 +106,13 @@ return {
       },
 
       fuzzy = {
-        sorts = {
-          "score",
-          "kind",
-          "exact",
-          "sort_text",
-          "label",
-        },
+        -- sorts = {
+        --   "score",
+        --   "exact",
+        --   "kind",
+        --   "sort_text",
+        --   "label",
+        -- },
       },
 
       signature = { enabled = true },

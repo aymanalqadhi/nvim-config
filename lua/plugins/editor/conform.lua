@@ -41,6 +41,7 @@ return {
     formatters_by_ft = {
       -- cmake = { "cmake_format" },
       bzl = { "buildifier" },
+      starlark = { "buildifier" },
       javascript = { "prettierd", "prettier" },
       json = { "prettierd", "prettier" },
       lua = { "stylua" },

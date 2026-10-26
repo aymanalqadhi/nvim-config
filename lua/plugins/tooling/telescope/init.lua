@@ -9,7 +9,7 @@ return {
     { "nvim-telescope/telescope-fzf-native.nvim", build = "make" },
     "nvim-telescope/telescope-live-grep-args.nvim",
     "nvim-telescope/telescope-ui-select.nvim",
-    "nvim-tree/nvim-web-devicons",
+    "nvim-mini/mini.icons",
   },
 
   config = function()
@@ -36,7 +36,7 @@ return {
         initial_mode = "insert",
         selection_strategy = "reset",
         sorting_strategy = "ascending",
-        file_ignore_patterns = { ".git/", "node_modules/", "target/" },
+        file_ignore_patterns = { ".git/", "node_modules/", "target/", "**/bazel-*/**" },
 
         mappings = {
           i = {

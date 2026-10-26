@@ -21,7 +21,7 @@ return {
           vim.treesitter.start(args.buf)
           vim.wo[0][0].foldexpr = "v:lua.vim.treesitter.foldexpr()"
           vim.wo[0][0].foldmethod = "expr"
-          -- vim.bo.indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+          vim.bo.indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
         end
       end, { group = "treesitter" })
     end,
@@ -30,6 +30,20 @@ return {
       -- enusure treesitter has a higher prioerity than semantic tokens
       vim.hl.priorities.semantic_tokens = 95
       vim.hl.priorities.treesitter = 100
+
+      -- add a predicate to distinguish `mise-en-place` config files from other
+      -- toml files
+      require("vim.treesitter.query").add_predicate("is-mise?", function(_, _, bufnr, _)
+        local filepath = vim.fs.normalize(vim.api.nvim_buf_get_name(tonumber(bufnr) or 0))
+        local filename = vim.fn.fnamemodify(filepath, ":t")
+        return filename:match("^%.?mise.*%.toml$") ~= nil
+          or filepath:match("/%.?mise/config%.toml$") ~= nil
+          or filepath:match("/%.?mise/config%.local%.toml$") ~= nil
+          or filepath:match("/%.?mise/config%.[^/]+%.toml$") ~= nil
+          or filepath:match("/%.config/mise/mise%.toml$") ~= nil
+          or filepath:match("/%.config/mise/mise%.local%.toml$") ~= nil
+          or filepath:match("/%.?mise/conf%.d/[^/]+%.toml$") ~= nil
+      end, { force = true, all = false })
     end,
   },
   {

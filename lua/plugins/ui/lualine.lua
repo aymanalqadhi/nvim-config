@@ -2,7 +2,9 @@ return {
   "nvim-lualine/lualine.nvim",
 
   event = "VeryLazy",
-  dependencies = { "nvim-tree/nvim-web-devicons" },
+  dependencies = {
+    "nvim-mini/mini.icons",
+  },
 
   opts = function()
     local icons = void.config.icons
