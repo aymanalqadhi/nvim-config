@@ -8,7 +8,10 @@
     name: (identifier) @_name (#match? @_name "^query"))
 
   ;; query string
-  (token_tree (raw_string_literal) @injection.content)
+  ; (token_tree (raw_string_literal) @injection.content)
+  (token_tree
+    (raw_string_literal
+      (string_content) @injection.content))
 
   (#offset! @injection.content 1 0 0 0)
   (#set! injection.language "sql"))
@@ -21,9 +24,12 @@
     name: (identifier) @_name (#contains? @_name "query"))
 
   ;; query string
-  (arguments (raw_string_literal) @injection.content)
+  ; (arguments (raw_string_literal) @injection.content)
+  (arguments
+    (raw_string_literal
+      (string_content) @injection.content))
 
-  (#offset! @injection.content 1 0 0 0)
+  ; (#offset! @injection.content 1 0 0 0)
   (#set! injection.language "sql"))
 
 ;; `(sqlx|diesel)::(.*query.*)` functions with string literals
@@ -34,9 +40,12 @@
     name: (identifier) @_name (#contains? @_name "query"))
 
   ;; query string
-  (arguments (string_literal) @injection.content)
+  ; (arguments (string_literal) @injection.content)
+  (arguments
+    (string_literal
+      (string_content) @injection.content))
 
-  (#offset! @injection.content 0 1 0 -1)
+  ; (#offset! @injection.content 0 1 0 -1)
   (#set! injection.language "sql"))
 
 ;; inline assembly
