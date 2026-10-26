@@ -53,6 +53,7 @@ local function symbol_info(bufnr, client)
   end, bufnr)
 end
 
+---@type vim.lsp.Config
 return {
   cmd = {
     "clangd",

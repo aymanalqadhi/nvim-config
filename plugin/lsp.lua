@@ -22,12 +22,15 @@ vim.lsp.config("*", {
 
 -- enable servers
 vim.lsp.enable({
+  "asm_lsp",
   "bashls",
+  "bazelrc_lsp",
   "buf_ls",
   "clangd",
   "gopls",
   "hls",
   "jsonls",
+  "jsonnet_ls",
   "lua_ls",
   "neocmakelsp",
   "nil_ls",

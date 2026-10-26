@@ -1,3 +1,4 @@
+---@type vim.lsp.Config
 return {
   cmd = { "buf", "lsp", "serve" },
   filetypes = { "proto", "buf-config" },
