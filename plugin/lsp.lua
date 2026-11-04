@@ -32,6 +32,7 @@ vim.lsp.enable({
   "hls",
   "jsonls",
   "jsonnet_ls",
+  "just",
   "lua_ls",
   "neocmakelsp",
   "nil_ls",
