@@ -24,15 +24,8 @@ return {
           vim.bo.indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
         end
       end, { group = "treesitter" })
-    end,
 
-    init = function()
-      -- enusure treesitter has a higher prioerity than semantic tokens
-      vim.hl.priorities.semantic_tokens = 95
-      vim.hl.priorities.treesitter = 100
-
-      -- add a predicate to distinguish `mise-en-place` config files from other
-      -- toml files
+      -- extra predicates
       require("vim.treesitter.query").add_predicate("is-mise?", function(_, _, bufnr, _)
         local filepath = vim.fs.normalize(vim.api.nvim_buf_get_name(tonumber(bufnr) or 0))
         local filename = vim.fn.fnamemodify(filepath, ":t")
@@ -44,6 +37,35 @@ return {
           or filepath:match("/%.config/mise/mise%.local%.toml$") ~= nil
           or filepath:match("/%.?mise/conf%.d/[^/]+%.toml$") ~= nil
       end, { force = true, all = false })
+
+      -- extra parsers
+      void.event.on("User", function()
+        local parsers = require("nvim-treesitter.parsers")
+
+        -- CEL
+        parsers.cel = {
+          install_info = {
+            url = "https://github.com/bufbuild/tree-sitter-cel",
+            revision = "fd2e8efaa07e71e46dcc1d5c4c85556a742d8c36",
+            queries = "queries",
+          },
+        }
+
+        -- OpenFGA
+        parsers.fga = {
+          install_info = {
+            url = "https://github.com/matoous/tree-sitter-fga",
+            revision = "b17d4593107baea124197bc8a034579c90e9ff12",
+            queries = "queries",
+          },
+        }
+      end, { group = "treesitter", pattern = "TSUpdate" })
+    end,
+
+    init = function()
+      -- enusure treesitter has a higher prioerity than semantic tokens
+      vim.hl.priorities.semantic_tokens = 95
+      vim.hl.priorities.treesitter = 100
     end,
   },
   {
