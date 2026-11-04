@@ -14,10 +14,11 @@ return {
 
   config = function()
     local pickers = require("plugins.tooling.telescope.pickers")
+    local actions = require("plugins.tooling.telescope.actions")
 
     local function action(act)
-      return function()
-        require("telescope.actions")[act]()
+      return function(...)
+        require("telescope.actions")[act](...)
       end
     end
 
@@ -117,6 +118,12 @@ return {
       { "<leader>fk", builtin.keymaps, desc = "find: keymaps" },
       { "<leader>fs", builtin.spell_suggest, desc = "find: spell suggest" },
       { "<leader>fw", builtin.grep_string, desc = "find: selected" },
+      { "<leader>f/", builtin.current_buffer_fuzzy_find, desc = "find: buffer fuzzy search" },
+      {
+        "<leader>f.",
+        actions.make_builtin("find_files", { hidden = true }),
+        desc = "find: files (hidden)",
+      },
       {
         "<leader>/",
         lga_shortcuts.grep_visual_selection,
