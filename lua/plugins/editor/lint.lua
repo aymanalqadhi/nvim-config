@@ -8,9 +8,24 @@ return {
   config = function()
     local lint = require("lint")
 
+    --
     -- override args
+    --
+
+    -- sqlfluff
     lint.linters.sqlfluff.args = { "lint", "--format=json" }
 
+    -- buildifier
+    lint.linters.buildifier.args = vim
+      .iter(lint.linters.buildifier.args)
+      :filter(function(a)
+        return a ~= "-warnings" and a ~= "all"
+      end)
+      :totable()
+
+    ---
+    --- linters
+    ---
     local linters_by_ft = {
       lua = {
         {
@@ -41,8 +56,16 @@ return {
           end,
         },
       },
+      copybara = {
+        {
+          "buildifier",
+        },
+      },
     }
 
+    ---
+    --- event listener
+    ---
     void.event.on({ "BufEnter", "BufWritePost" }, function(args)
       local ft = vim.bo[args.buf].filetype
       local linters = linters_by_ft[ft]

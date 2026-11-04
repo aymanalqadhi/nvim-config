@@ -42,6 +42,7 @@ return {
       -- cmake = { "cmake_format" },
       bzl = { "buildifier" },
       starlark = { "buildifier" },
+      copybara = { "buildifier" },
       javascript = { "prettierd", "prettier" },
       json = { "prettierd", "prettier" },
       lua = { "stylua" },

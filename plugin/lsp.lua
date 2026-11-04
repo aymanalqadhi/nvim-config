@@ -37,6 +37,7 @@ vim.lsp.enable({
   "nil_ls",
   "openfga_lsp",
   "pyright",
+  "starlark_rust",
   "starpls",
   "taplo",
   "ts_ls",
