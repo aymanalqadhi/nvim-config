@@ -3,6 +3,9 @@ vim.filetype.add({
     bazelrc = "bazelrc",
     cel = "cel",
     fga = "fga",
+    ftl = "freemarker",
+    -- sql = "sql.postgres",
+    -- plsql = "sql.plpgsql",
   },
   filename = {
     -- buf
@@ -33,3 +36,5 @@ vim.treesitter.language.register("fga", "fga")
 vim.treesitter.language.register("cel", "cel")
 vim.treesitter.language.register("starlark", { "copybara" })
 vim.treesitter.language.register("yaml", { "buf-config" })
+-- vim.treesitter.language.register("postgres", { "sql.postgres" })
+-- vim.treesitter.language.register("plpgsql", { "sql.plpgsql" })

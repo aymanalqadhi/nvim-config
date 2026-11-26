@@ -1,3 +1,5 @@
+; extends
+
 (condition_declaration) @local.scope
 
 (param

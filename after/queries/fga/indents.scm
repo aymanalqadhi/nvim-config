@@ -1,3 +1,4 @@
+; extends
 
 ([(model)
   (type_declaration)

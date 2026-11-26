@@ -59,6 +59,29 @@ return {
             queries = "queries",
           },
         }
+
+        -- pgSQL/plpgSQL
+        parsers.postgres = {
+          install_info = {
+            path = "~/gits/tree-sitter-postgres",
+            location = "postgres",
+          },
+        }
+        parsers.plpgsql = {
+          install_info = {
+            path = "~/gits/tree-sitter-postgres",
+            location = "plpgsql",
+          },
+        }
+
+        -- Freemarker Templates
+        parsers.freemarker = {
+          install_info = {
+            url = "https://github.com/trislu/tree-sitter-freemarker",
+            revision = "388c9bb250c200df1db2087fa122e213585d9f0b",
+            queries = "queries",
+          },
+        }
       end, { group = "treesitter", pattern = "TSUpdate" })
     end,
 

@@ -1,9 +1,11 @@
-(
- [
-  (interpreted_string_literal_content)
-  (raw_string_literal_content)
- ] @injection.content
+; extends
 
- (#match? @injection.content "^[\n\t\v ]*(SELECT|select|INSERT|insert|UPDATE|update|DELETE|delete).+(FROM|from|INTO|into|VALUES|values|SET|set).*(WHERE|where|GROUP BY|group by)?")
- (#set! injection.language "sql"))
+((const_spec
+   name: (identifier) @_name (#match? @_name "(query|stmt|sql|QUERY|STMT|SQL|Query|Stmt|Sql)$")
+   value: (expression_list
+            (raw_string_literal
+              (raw_string_literal_content) @injection.content)))
 
+ (#match? @injection.content "^[\n\t\v ]*(\-\-|SELECT|select|INSERT|insert|UPDATE|update|DELETE|delete|WITH|with)")
+ (#set! injection.language "sql")
+ (#set! injection.include-children))
