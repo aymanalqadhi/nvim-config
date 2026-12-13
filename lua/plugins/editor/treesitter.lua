@@ -87,8 +87,8 @@ return {
 
     init = function()
       -- enusure treesitter has a higher prioerity than semantic tokens
-      vim.hl.priorities.semantic_tokens = 95
-      vim.hl.priorities.treesitter = 100
+      -- vim.hl.priorities.semantic_tokens = 95
+      -- vim.hl.priorities.treesitter = 100
     end,
   },
   {
