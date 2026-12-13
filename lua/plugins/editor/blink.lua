@@ -38,13 +38,13 @@ return {
         ["<c-space>"] = { "show", "show_documentation", "hide_documentation" },
 
         -- snippets
-        ["<c-k>"] = { "snippet_backward", "fallback" },
-        ["<c-j>"] = { "snippet_forward", "fallback" },
+        ["<c-,>"] = { "snippet_backward", "fallback" },
+        ["<c-.>"] = { "snippet_forward", "fallback" },
 
         -- docs
         ["<c-f>"] = { "scroll_documentation_down", "fallback" },
         ["<c-b>"] = { "scroll_documentation_up", "fallback" },
-        ["<c-s>"] = { "show_signature", "hide_signature", "fallback" },
+        ["<c-k>"] = { "show_signature", "hide_signature", "fallback" },
       },
 
       completion = {
@@ -102,6 +102,13 @@ return {
         per_filetype = {
           lua = { inherit_defaults = true, "lazydev" },
           sql = { inherit_defaults = true, "dadbod" },
+        },
+        providers = {
+          snippets = {
+            opts = {
+              friendly_snippets = true,
+            },
+          },
         },
       },
 
