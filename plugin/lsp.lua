@@ -42,7 +42,7 @@ vim.lsp.enable({
   "pyright",
   "starlark_rust",
   "starpls",
-  "taplo",
+  "tombi",
   "ts_ls",
   "yamlls",
 })
