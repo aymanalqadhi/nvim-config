@@ -5,10 +5,6 @@ M.borderchars = {
   divider = { "─", "│", "─", "│", "├", "┤", "┘", "└" },
 }
 
-function M.default()
-  return {}
-end
-
 function M.dropdown(opts)
   if not M._dropdown then
     M._dropdown = require("telescope.themes").get_dropdown({

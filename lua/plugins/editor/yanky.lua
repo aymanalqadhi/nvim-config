@@ -1,11 +1,16 @@
 return {
   "gbprod/yanky.nvim",
 
-  dependencies = {
-    "nvim-telescope/telescope.nvim",
-  },
+  cmd = "YankyRingHistory",
 
   keys = {
+    {
+      "<leader>fy",
+      function()
+        require("telescope").extensions.yank_history.yank_history()
+      end,
+      desc = "telescope: browse yank history",
+    },
     {
       "<leader>p",
       "<cmd>YankyRingHistory<cr>",
@@ -53,16 +58,6 @@ return {
       desc = "yanky: Select next entry through yank history",
     },
     {
-      "]p",
-      "<Plug>(YankyPutIndentAfterLinewise)",
-      desc = "yanky: Put indented after cursor (linewise)",
-    },
-    {
-      "[p",
-      "<Plug>(YankyPutIndentBeforeLinewise)",
-      desc = "yanky: Put indented before cursor (linewise)",
-    },
-    {
       "]P",
       "<Plug>(YankyPutIndentAfterLinewise)",
       desc = "yanky: Put indented after cursor (linewise)",
@@ -73,7 +68,7 @@ return {
       desc = "yanky: Put indented before cursor (linewise)",
     },
     { ">p", "<Plug>(YankyPutIndentAfterShiftRight)", desc = "yanky: Put and indent right" },
-    { "<p", "<Plug>(YankyPutIndentAfterShiftLeft)",  desc = "yanky: Put and indent left" },
+    { "<p", "<Plug>(YankyPutIndentAfterShiftLeft)", desc = "yanky: Put and indent left" },
     {
       ">P",
       "<Plug>(YankyPutIndentBeforeShiftRight)",
@@ -106,18 +101,6 @@ return {
 
   config = function(_, opts)
     require("yanky").setup(opts)
-
-    -- telescope integration
-    require("telescope").load_extension("yank_history")
-    void.keymap.set({
-      {
-        "<leader>fy",
-        function()
-          require("telescope").extensions.yank_history.yank_history()
-        end,
-        desc = "telescope: browse yank history",
-      },
-    })
 
     -- link `YankPut` and `YankyYanked` to `Visual`
     vim.api.nvim_set_hl(0, "YankyPut", { link = "Visual" })

@@ -5,8 +5,6 @@ return {
 
   dependencies = {
     "nvim-mini/mini.icons",
-    "nvim-telescope/telescope.nvim",
-    "akinsho/toggleterm.nvim",
     {
       "malewicz1337/oil-git.nvim",
       opts = {
@@ -64,7 +62,7 @@ return {
         if not vim.b._oil_columns_hidden then
           oil.set_columns({})
         else
-          require("oil").set_columns({ "icon", "size", "mtime" })
+          oil.set_columns({ "icon", "size", "mtime" })
         end
         vim.b._oil_columns_hidden = not vim.b._oil_columns_hidden
       end,
@@ -126,30 +124,26 @@ return {
   config = function(_, opts)
     require("oil").setup(opts)
 
-    -- confirm quit for empty buffers
-    void.event.on("BufUnload", function(args)
-      if vim.api.nvim_buf_get_name(args.buf) == "" then
-        vim.cmd("confirm q")
-      end
-    end, { pattern = "oil://*" })
-
-    -- close buffers associated with deleted files
+    -- Keep unsaved edits available even after the file has been deleted on disk.
     void.event.on("User", function(args)
-      if args.data.err or args.data.actions == nil then
+      if not args.data or args.data.err then
         return
       end
 
-      for _, action in ipairs(args.data.actions) do
-        if action.entry_type == "file" and action.type == "delete" then
+      for _, action in ipairs(args.data.actions or {}) do
+        if
+          action.entry_type == "file"
+          and action.type == "delete"
+          and vim.startswith(action.url, "oil://")
+        then
           local file = action.url:sub(7)
-          local bufnr = vim.fn.bufnr(file)
-
-          if bufnr ~= -1 then
-            vim.api.nvim_buf_delete(bufnr, { force = true })
+          local buf = vim.fn.bufnr(file)
+          if buf ~= -1 and vim.api.nvim_buf_get_name(buf) == file and not vim.bo[buf].modified then
+            void.buf.delete(buf)
           end
         end
       end
-    end, { pattern = "OilActionsPost" })
+    end, { group = "oil:delete", pattern = "OilActionsPost" })
   end,
 
   init = function()
