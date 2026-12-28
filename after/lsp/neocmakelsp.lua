@@ -2,7 +2,7 @@
 return {
   cmd = { "neocmakelsp", "stdio" },
   filetypes = { "cmake" },
-  root_markers = { "build", "cmake" },
+  root_markers = { "CMakePresets.json", "CMakeLists.txt", "build", "cmake", ".git" },
   workspace_required = false,
   capabilities = {
     textDocument = {
@@ -15,7 +15,7 @@ return {
     workspace = {
       didChangeWatchedFiles = {
         dynamicRegistration = true,
-        relative_pattern_support = true,
+        relativePatternSupport = true,
       },
     },
   },

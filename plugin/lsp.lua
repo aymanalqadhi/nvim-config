@@ -2,9 +2,6 @@
 vim.lsp.config("*", {
   capabilities = {
     textDocument = {
-      semanticTokens = {
-        multilineTokenSupport = true,
-      },
       foldingRange = {
         dynamicRegistration = false,
         lineFoldingOnly = true,
@@ -47,22 +44,35 @@ vim.lsp.enable({
   "yamlls",
 })
 
--- setup on client attach
+local group = void.event.group("lsp")
+local highlights = void.event.group("lsp:highlights")
+
+-- One set of highlight handlers per buffer, even when several servers attach.
+void.event.on("LspDetach", function(args)
+  local clients = vim.lsp.get_clients({
+    bufnr = args.buf,
+    method = "textDocument/documentHighlight",
+  })
+
+  for _, client in ipairs(clients) do
+    if client.id ~= args.data.client_id then
+      return
+    end
+  end
+
+  vim.api.nvim_clear_autocmds({ group = highlights, buffer = args.buf })
+  vim.lsp.util.buf_clear_references(args.buf)
+end, { group = group })
+
 void.event.on("LspAttach", function(args)
   local bufnr = args.buf
   local client = assert(vim.lsp.get_client_by_id(args.data.client_id))
 
-  -- highlight symbol under cursor
-  if client.server_capabilities.documentHighlightProvider then
-    void.event.on("CursorHold", vim.lsp.buf.document_highlight, {
-      group = "lsp:highlight_gain",
-      buffer = bufnr,
-    })
-
-    void.event.on({ "CursorMoved", "InsertEnter" }, vim.lsp.buf.clear_references, {
-      group = "lsp:highlight_lose",
-      buffer = bufnr,
-    })
+  if client:supports_method("textDocument/documentHighlight", bufnr) then
+    local opts = { group = highlights, buffer = bufnr }
+    vim.api.nvim_clear_autocmds(opts)
+    void.event.on("CursorHold", vim.lsp.buf.document_highlight, opts)
+    void.event.on({ "CursorMoved", "InsertEnter" }, vim.lsp.buf.clear_references, opts)
   end
 
   -- linked editing
@@ -93,7 +103,7 @@ void.event.on("LspAttach", function(args)
     { "glS", vim.lsp.buf.workspace_symbol, desc = "lsp: workspace symbol" },
 
     -- code actions
-    { "<leader>la", vim.lsp.buf.code_action, desc = "lsp: code action" },
+    { "<leader>la", vim.lsp.buf.code_action, desc = "lsp: code action", mode = { "n", "x" } },
     { "<leader>lr", vim.lsp.buf.rename, desc = "lsp: rename" },
     {
       "<leader>lf",
@@ -122,11 +132,11 @@ void.event.on("LspAttach", function(args)
         local is_enabled = vim.lsp.semantic_tokens.is_enabled({ bufnr = bufnr })
         vim.lsp.semantic_tokens.enable(not is_enabled, { bufnr = bufnr })
       end,
-      desc = "lsp: toggle inlay hints",
+      desc = "lsp: toggle semantic tokens",
     },
 
     -- assist
     { "K", vim.lsp.buf.hover, desc = "lsp: hover" },
     { "<c-s>", vim.lsp.buf.signature_help, desc = "lsp: signature help", mode = { "n", "i" } },
   })
-end, { group = "lsp" })
+end, { group = group })
