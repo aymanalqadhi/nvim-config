@@ -2,7 +2,7 @@ return {
   "kevinhwang91/nvim-ufo",
 
   dependencies = { "kevinhwang91/promise-async" },
-  event = "BufRead",
+  event = { "BufRead", "BufNewFile" },
 
   config = function()
     local ufo = require("ufo")
@@ -16,24 +16,25 @@ return {
           winhighlight = "Normal:Folded",
         },
       },
-      ---@diagnostic disable-next-line: unused-local
-      provider_selector = function(bufnr, filetype, buftype)
+      provider_selector = function()
         return { "treesitter", "indent" }
       end,
     })
 
     void.keymap.set({
-      { "zR", ufo.openAllFolds,         desc = "fold: open all" },
-      { "zM", ufo.closeAllFolds,        desc = "fold: close all" },
+      { "zR", ufo.openAllFolds, desc = "fold: open all" },
+      { "zM", ufo.closeAllFolds, desc = "fold: close all" },
       { "zr", ufo.openFoldsExceptKinds, desc = "fold: open except" },
-      { "zm", ufo.closeFoldsWith,       desc = "fold: close with" },
+      { "zm", ufo.closeFoldsWith, desc = "fold: close with" },
       {
         "L",
         function()
-          return not ufo.peekFoldedLinesUnderCursor() and "L"
+          if not ufo.peekFoldedLinesUnderCursor() then
+            vim.cmd.normal({ vim.v.count1 .. "L", bang = true })
+          end
         end,
         desc = "fold: peek",
-      }
+      },
     })
   end,
 }

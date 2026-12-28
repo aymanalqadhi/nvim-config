@@ -1,29 +1,55 @@
 ---@diagnostic disable: missing-fields
 
+local ensure_install = {
+  "c",
+  "cpp",
+  "lua",
+  "markdown",
+  "markdown_inline",
+  "rust",
+  "toml",
+  "vim",
+  "vimdoc",
+}
+
 return {
   {
     "nvim-treesitter/nvim-treesitter",
 
     branch = "main",
-    build = ":TSUpdate",
     lazy = false,
 
-    opts = {
-      ensure_install = { "core", "stable" },
-    },
+    build = function()
+      local ts = require("nvim-treesitter")
 
-    config = function(_, opts)
-      require("nvim-treesitter").setup(opts)
+      local ok, updated = ts.update():wait(300000)
+      if not ok or updated == false then
+        error("Could not update Tree-sitter parsers; see :TSLog")
+      end
+
+      local installed, ok_ = ts.install(ensure_install):wait(300000)
+      if not installed or ok_ then
+        error("Could not install Tree-sitter parsers; see :TSLog")
+      end
+    end,
+
+    config = function()
+      local group = void.event.group("treesitter")
 
       void.event.on("FileType", function(args)
         local ok, parser = pcall(vim.treesitter.get_parser, args.buf)
-        if ok and parser then
-          vim.treesitter.start(args.buf)
-          vim.wo[0][0].foldexpr = "v:lua.vim.treesitter.foldexpr()"
-          vim.wo[0][0].foldmethod = "expr"
-          vim.bo.indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+        if not ok or not parser then
+          return
         end
-      end, { group = "treesitter" })
+
+        if not vim.treesitter.highlighter.active[args.buf] then
+          vim.treesitter.start(args.buf, parser:lang())
+        end
+
+        if vim.treesitter.query.get(parser:lang(), "indents") then
+          vim.bo[args.buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+        end
+      end, { group = group })
 
       -- extra predicates
       require("vim.treesitter.query").add_predicate("is-mise?", function(_, _, bufnr, _)
@@ -61,18 +87,12 @@ return {
         }
 
         -- pgSQL/plpgSQL
-        parsers.postgres = {
-          install_info = {
-            path = "~/gits/tree-sitter-postgres",
-            location = "postgres",
-          },
-        }
-        parsers.plpgsql = {
-          install_info = {
-            path = "~/gits/tree-sitter-postgres",
-            location = "plpgsql",
-          },
-        }
+        local path = vim.fn.expand("~/gits/tree-sitter-postgres")
+        if vim.uv.fs_stat(path) then
+          for _, lang in ipairs({ "postgres", "plpgsql" }) do
+            parsers[lang] = { install_info = { path = path, location = lang } }
+          end
+        end
 
         -- Freemarker Templates
         parsers.freemarker = {
@@ -82,13 +102,7 @@ return {
             queries = "queries",
           },
         }
-      end, { group = "treesitter", pattern = "TSUpdate" })
-    end,
-
-    init = function()
-      -- enusure treesitter has a higher prioerity than semantic tokens
-      -- vim.hl.priorities.semantic_tokens = 95
-      -- vim.hl.priorities.treesitter = 100
+      end, { group = group, pattern = "TSUpdate" })
     end,
   },
   {
@@ -123,146 +137,40 @@ return {
       local ts_swap = require("nvim-treesitter-textobjects.swap")
       local ts_rm = require("nvim-treesitter-textobjects.repeatable_move")
 
-      local function selectfn(textobject)
-        return function()
-          ts_select.select_textobject(textobject, "textobjects")
-        end
-      end
-
-      local function movefn(textobject, dir)
-        if dir < 0 then
-          return function()
-            ts_move.goto_previous_start(textobject, "textobjects")
-          end
-        else
-          return function()
-            ts_move.goto_next_start(textobject, "textobjects")
-          end
-        end
-      end
-
-      local function swap_fn(textobject, dir)
-        if dir < 0 then
-          return function()
-            ts_swap.swap_previous(textobject)
-          end
-        else
-          return function()
-            ts_swap.swap_next(textobject)
-          end
-        end
-      end
-
       local xo = { "x", "o" }
       local nxo = { "n", "x", "o" }
+      local objects = { b = "block", c = "class", f = "function", p = "parameter", v = "variable" }
+
+      for key, name in pairs(objects) do
+        vim.keymap.set(xo, "a" .. key, function()
+          ts_select.select_textobject("@" .. name .. ".outer", "textobjects")
+        end, { desc = "ts(select): around " .. name })
+        vim.keymap.set(xo, "i" .. key, function()
+          ts_select.select_textobject("@" .. name .. ".inner", "textobjects")
+        end, { desc = "ts(select): inside " .. name })
+      end
+
+      for _, key in ipairs({ "c", "f", "p" }) do
+        local name = objects[key]
+        vim.keymap.set(nxo, "]" .. key, function()
+          ts_move.goto_next_start("@" .. name .. ".outer", "textobjects")
+        end, { desc = "ts(move): next " .. name })
+        vim.keymap.set(nxo, "[" .. key, function()
+          ts_move.goto_previous_start("@" .. name .. ".outer", "textobjects")
+        end, { desc = "ts(move): previous " .. name })
+      end
+
+      for _, key in ipairs({ "f", "p" }) do
+        local name = objects[key]
+        vim.keymap.set("n", "<leader>ts" .. key, function()
+          ts_swap.swap_next("@" .. name .. ".inner")
+        end, { desc = "ts(swap): next " .. name })
+        vim.keymap.set("n", "<leader>ts" .. key:upper(), function()
+          ts_swap.swap_previous("@" .. name .. ".inner")
+        end, { desc = "ts(swap): previous " .. name })
+      end
 
       void.keymap.set({
-        -- select keymaps
-        {
-          "ab",
-          selectfn("@block.outer"),
-          desc = "ts(select): around block",
-          mode = xo,
-        },
-        {
-          "ib",
-          selectfn("@block.inner"),
-          desc = "ts(select): inside block",
-          mode = xo,
-        },
-        {
-          "ac",
-          selectfn("@class.outer"),
-          desc = "ts(select): around class",
-          mode = xo,
-        },
-        {
-          "ic",
-          selectfn("@class.inner"),
-          desc = "ts(select): inside class",
-          mode = xo,
-        },
-        {
-          "af",
-          selectfn("@function.outer"),
-          desc = "ts(select): around function",
-          mode = xo,
-        },
-        {
-          "if",
-          selectfn("@function.inner"),
-          desc = "ts(select): inside function",
-          mode = xo,
-        },
-        {
-          "ap",
-          selectfn("@parameter.outer"),
-          desc = "ts(select): around parameter",
-          mode = xo,
-        },
-        {
-          "ip",
-          selectfn("@parameter.inner"),
-          desc = "ts(select): inside parameter",
-          mode = xo,
-        },
-        {
-          "av",
-          selectfn("@variable.outer"),
-          desc = "ts(select): around variable",
-          mode = xo,
-        },
-        {
-          "iv",
-          selectfn("@variable.inner"),
-          desc = "ts(select): inside variable",
-          mode = xo,
-        },
-
-        -- move keymaps
-        {
-          "]c",
-          movefn("@class.outer", 1),
-          desc = "ts(move): next class",
-          mode = nxo,
-        },
-        {
-          "[c",
-          movefn("@class.outer", -1),
-          desc = "ts(move): previous class",
-          mode = nxo,
-        },
-        {
-          "]f",
-          movefn("@function.outer", 1),
-          desc = "ts(move): next function",
-          mode = nxo,
-        },
-        {
-          "[f",
-          movefn("@function.outer", -1),
-          desc = "ts(move): previous function",
-          mode = nxo,
-        },
-        {
-          "]p",
-          movefn("@parameter.outer", 1),
-          desc = "ts(move): next parameter",
-          mode = nxo,
-        },
-        {
-          "[p",
-          movefn("@parameter.outer", -1),
-          desc = "ts(move): previous parameter",
-          mode = nxo,
-        },
-
-        -- swap keymaps
-        { "<leader>tsf", swap_fn("@function.inner", 1), desc = "ts(swap): next function" },
-        { "<leader>tsF", swap_fn("@function.inner", -1), desc = "ts(swap): previous function" },
-        { "<leader>tsp", swap_fn("@parameter.inner", 1), desc = "ts(swap): next parameter" },
-        { "<leader>tsP", swap_fn("@parameter.inner", -1), desc = "ts(swap): previous parameter" },
-
         -- repeatable moves
         {
           ";",
@@ -323,7 +231,7 @@ return {
       -- line_numbers = true,
       multiline_threshold = 2,
       on_attach = function(buf)
-        void.keymap.buf_set(buf, {
+        void.keymap.set({
           {
             "<Backspace>",
             function()
@@ -331,7 +239,7 @@ return {
             end,
             desc = "ts: upper context",
           },
-        })
+        }, buf)
       end,
     },
   },
