@@ -13,7 +13,7 @@ return {
       },
     },
 
-    event = "InsertEnter",
+    lazy = false,
 
     build = function()
       require("blink.cmp").build():pwait()
@@ -30,9 +30,9 @@ return {
         preset = "none",
 
         -- completion
-        ["<c-e>"] = { "hide" },
-        ["<c-c>"] = { "cancel" },
-        ["<c-y>"] = { "select_and_accept" },
+        ["<c-e>"] = { "hide", "fallback" },
+        ["<c-c>"] = { "cancel", "fallback" },
+        ["<c-y>"] = { "select_and_accept", "fallback" },
         ["<c-p>"] = { "select_prev", "fallback_to_mappings" },
         ["<c-n>"] = { "select_next", "fallback_to_mappings" },
         ["<c-space>"] = { "show", "show_documentation", "hide_documentation" },
@@ -99,10 +99,6 @@ return {
 
       sources = {
         default = { "lsp", "path", "snippets", "buffer" },
-        per_filetype = {
-          lua = { inherit_defaults = true, "lazydev" },
-          sql = { inherit_defaults = true, "dadbod" },
-        },
         providers = {
           snippets = {
             opts = {
@@ -112,23 +108,10 @@ return {
         },
       },
 
-      fuzzy = {
-        -- sorts = {
-        --   "score",
-        --   "exact",
-        --   "kind",
-        --   "sort_text",
-        --   "label",
-        -- },
-      },
-
       signature = { enabled = true },
     },
 
-    opts_extend = {
-      "sources.completion.enabled_providers",
-      "sources.default",
-    },
+    opts_extend = { "sources.default" },
   },
   {
     "xzbdmw/colorful-menu.nvim",

@@ -22,6 +22,9 @@ return {
 
     opts = {
       sources = {
+        per_filetype = {
+          lua = { inherit_defaults = true, "lazydev" },
+        },
         providers = {
           lazydev = {
             name = "LazyDev",

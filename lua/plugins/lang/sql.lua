@@ -1,3 +1,9 @@
+local sources = {
+  sql = { inherit_defaults = true, "dadbod" },
+  mysql = { inherit_defaults = true, "dadbod" },
+  plsql = { inherit_defaults = true, "dadbod" },
+}
+
 return {
   {
     "tpope/vim-dadbod",
@@ -6,8 +12,8 @@ return {
 
   {
     "kristijanhusak/vim-dadbod-completion",
-    dependencies = "vim-dadbod",
-    ft = { "sql", "mysql", "plsql" },
+    dependencies = "tpope/vim-dadbod",
+    ft = vim.tbl_keys(sources),
   },
 
   {
@@ -43,12 +49,9 @@ return {
 
     optional = true,
 
-    dependencies = {
-      "kristijanhusak/vim-dadbod-completion",
-    },
-
     opts = {
       sources = {
+        per_filetype = sources,
         providers = {
           dadbod = { name = "Dadbod", module = "vim_dadbod_completion.blink" },
         },
