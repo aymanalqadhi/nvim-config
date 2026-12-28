@@ -9,7 +9,7 @@ return {
       {
         "jay-babu/mason-nvim-dap.nvim",
 
-        dependencies = { "williamboman/mason.nvim" },
+        dependencies = { "mason-org/mason.nvim" },
         lazy = true,
 
         opts = {
@@ -44,19 +44,25 @@ return {
         { "<leader>dd", act("toggle_breakpoint"), desc = "dap: toggle breakpoint" },
         { "<leader>dc", act("continue"), desc = "dap: continue" },
         { "<leader>dC", act("run_to_cursor"), desc = "dap: run to cursor" },
-        { "<leader>dp", act("run_last"), desc = "dap: run last target" },
+        { "<leader>dP", act("run_last"), desc = "dap: run last target" },
         { "<leader>dp", act("pause"), desc = "dap: pause" },
         { "<leader>dx", act("close"), desc = "dap: close" },
         { "<leader>dX", act("restart"), desc = "dap: restart" },
         { "<leader>dq", act("terminate"), desc = "dap: terminate" },
-        -- navgiation
+        -- navigation
         { "<leader>dnu", act("up"), desc = "dap: stack up" },
         { "<leader>dnd", act("down"), desc = "dap: stack down" },
         { "<leader>di", act("step_into"), desc = "dap: step into" },
         { "<leader>do", act("step_over"), desc = "dap: step over" },
         { "<leader>dO", act("step_out"), desc = "dap: step out" },
         { "<leader>db", act("step_back"), desc = "dap: step back" },
-        { "<leader>dr", act("repl_open"), desc = "dap: open repl" },
+        {
+          "<leader>dr",
+          function()
+            require("dap").repl.open()
+          end,
+          desc = "dap: open repl",
+        },
         -- pickers
         { "<leader>dlc", pick("commands", "dropdown"), desc = "dap: list commands" },
         { "<leader>dlC", pick("configurations", "dropdown"), desc = "dap: list configurations" },
