@@ -5,31 +5,28 @@ local M = {}
 
 ---@class Void.buf.delete_opts
 ---@field buf? (integer) Buffer to delete. Defaults to the current buffer
----@field force? (boolean) Delete the buffer event if modified
+---@field force? (boolean) Delete the buffer even if modified
 ---@field wipe? (boolean) Wipe the buffer instead of deleting it
 ---@field filter? fun(buf: integer): boolean Filter buffers to delete
 
 --- Delete a buffer
 ---@param opts? (integer|Void.buf.delete_opts) Options
 function M.delete(opts)
-  if type(opts) == "table" then
-    if type(opts.filter) == "function" then
-      for _, b in ipairs(vim.tbl_filter(opts.filter, vim.api.nvim_list_bufs())) do
-        if vim.bo[b].buflisted then
-          opts.filter = nil
-          opts.buf = b
-          M.delete(opts)
-        end
+  if type(opts) ~= "table" then
+    opts = { buf = opts }
+  elseif opts.filter then
+    for _, b in ipairs(vim.tbl_filter(opts.filter, vim.api.nvim_list_bufs())) do
+      if vim.api.nvim_buf_is_valid(b) and vim.bo[b].buflisted then
+        M.delete({ buf = b, force = opts.force, wipe = opts.wipe })
       end
-      return
     end
-  else
-    opts = { buf = type(opts) == "number" and opts or 0 }
+    return
   end
 
   local buf = opts.buf ~= 0 and opts.buf or vim.api.nvim_get_current_buf()
 
   vim.api.nvim_buf_call(buf, function()
+    local discard = opts.force or false
     if vim.bo.modified and not opts.force then
       local ok, choice = pcall(
         vim.fn.confirm,
@@ -41,6 +38,11 @@ function M.delete(opts)
       end
       if choice == 1 then -- Yes
         vim.cmd.write()
+        if vim.bo.modified then
+          return
+        end
+      else
+        discard = true
       end
     end
 
@@ -73,7 +75,7 @@ function M.delete(opts)
       pcall(vim.api.nvim_cmd, {
         cmd = opts.wipe and "bwipeout" or "bdelete",
         args = { tostring(buf) },
-        bang = true,
+        bang = discard,
       }, {})
     end
   end)

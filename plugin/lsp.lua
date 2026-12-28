@@ -90,7 +90,7 @@ void.event.on("LspAttach", function(args)
     vim.lsp.codelens.enable(true, { bufnr = bufnr })
   end
 
-  void.keymap.buf_set(bufnr, {
+  void.keymap.set({
     -- code navigation
     { "gld", vim.lsp.buf.definition, desc = "lsp: definition" },
     { "glD", vim.lsp.buf.declaration, desc = "lsp: declaration" },
@@ -138,5 +138,5 @@ void.event.on("LspAttach", function(args)
     -- assist
     { "K", vim.lsp.buf.hover, desc = "lsp: hover" },
     { "<c-s>", vim.lsp.buf.signature_help, desc = "lsp: signature help", mode = { "n", "i" } },
-  })
+  }, bufnr)
 end, { group = group })

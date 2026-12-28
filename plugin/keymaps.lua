@@ -74,7 +74,7 @@ void.keymap.set({
   {
     "[e",
     function()
-      vim.diagnostic.jump({ count = -1, severity = vim.diagnostic.severity.ERROR})
+      vim.diagnostic.jump({ count = -1, severity = vim.diagnostic.severity.ERROR })
     end,
     desc = "diagnostic: goto prev error",
   },
@@ -89,15 +89,16 @@ void.keymap.set({
 
 -- terminal mappings
 vim.api.nvim_create_autocmd("TermOpen", {
+  group = void.event.group("global:terminal"),
   pattern = "term://*",
-  callback = function()
-    void.keymap.buf_set(0, {
+  callback = function(args)
+    void.keymap.set({
       { "<esc><esc>", [[<c-\><c-n>]], desc = "term: leave", mode = { "t" } },
       { "<c-[><c-[>", [[<c-\><c-n>]], desc = "term: leave", mode = { "t" } },
       { "<c-h>", "<cmd>wincmd h<cr>", desc = "term: left", mode = { "t" } },
       { "<c-j>", "<cmd>wincmd j<cr>", desc = "term: down", mode = { "t" } },
       { "<c-k>", "<cmd>wincmd k<cr>", desc = "term: up", mode = { "t" } },
       { "<c-l>", "<cmd>wincmd l<cr>", desc = "term: right", mode = { "t" } },
-    })
+    }, args.buf)
   end,
 })

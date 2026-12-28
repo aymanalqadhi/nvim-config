@@ -104,7 +104,7 @@ return {
         lualine_x = {
           {
             "diagnostics",
-            sources = { "nvim_diagnostic", "nvim_lsp" },
+            sources = { "nvim_diagnostic" },
             symbols = {
               error = icons.diagnostics.signs.Error,
               warn = icons.diagnostics.signs.Warning,
@@ -114,7 +114,7 @@ return {
           },
           {
             function()
-              local clients = vim.lsp.get_clients()
+              local clients = vim.lsp.get_clients({ bufnr = 0 })
               if #clients == 0 then
                 return ""
               end
@@ -125,7 +125,7 @@ return {
               end
 
               local labels = {}
-              for name, count in pairs(counts) do
+              for name, count in vim.spairs(counts) do
                 table.insert(labels, count == 1 and name or name .. "×" .. tostring(count))
               end
 
@@ -171,24 +171,12 @@ return {
   end,
 
   config = function(_, opts)
-    vim.o.laststatus = vim.g.lualine_laststatus
-
-    require("lualine").setup(opts)
-
-    vim.api.nvim_create_autocmd("RecordingEnter", {
-      callback = function()
-        vim.schedule(function()
-          require("lualine").refresh({ place = { "statusline" } })
-        end)
-      end,
-    })
-
-    vim.api.nvim_create_autocmd("RecordingLeave", {
-      callback = function()
-        vim.schedule(function()
-          require("lualine").refresh({ place = { "statusline" } })
-        end)
-      end,
-    })
+    local lualine = require("lualine")
+    lualine.setup(opts)
+    void.event.on({ "RecordingEnter", "RecordingLeave" }, function()
+      vim.schedule(function()
+        lualine.refresh({ place = { "statusline" } })
+      end)
+    end, { group = "lualine:recording" })
   end,
 }

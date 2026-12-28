@@ -21,33 +21,34 @@ return {
       changedelete = { text = "▎" },
     },
     on_attach = function(bufnr)
-      local gs = package.loaded.gitsigns
+      local gs = require("gitsigns")
 
-      void.keymap.buf_set(bufnr, {
+      void.keymap.set({
         -- navigation
-        { "]h",          gs.next_hunk,        desc = "git: next hunk" },
-        { "[h",          gs.prev_hunk,        desc = "git: prev hunk" },
+        { "]h", "<cmd>Gitsigns nav_hunk next<cr>", desc = "git: next hunk" },
+        { "[h", "<cmd>Gitsigns nav_hunk prev<cr>", desc = "git: prev hunk" },
 
         -- changes
-        { "<leader>gs",  gs.stage_hunk,       desc = "git: stage hunk",             mode = { "n", "v" } },
-        { "<leader>gu",  gs.undo_stage_hunk,  desc = "git: unstage hunk" },
-        { "<leader>gr",  gs.reset_hunk,       desc = "git: reset hunk",             mode = { "n", "v" } },
-        { "<leader>gp",  gs.preview_hunk,     desc = "git: preview hunk" },
-        { "<leader>gS",  gs.stage_buffer,     desc = "git: stage" },
-        { "<leader>gR",  gs.reset_buffer,     desc = "git: reset" },
+        { "<leader>gs", gs.stage_hunk, desc = "git: stage hunk" },
+        { "<leader>gs", ":Gitsigns stage_hunk<cr>", desc = "git: stage selection", mode = "x" },
+        { "<leader>gr", gs.reset_hunk, desc = "git: reset hunk" },
+        { "<leader>gr", ":Gitsigns reset_hunk<cr>", desc = "git: reset selection", mode = "x" },
+        { "<leader>gp", gs.preview_hunk, desc = "git: preview hunk" },
+        { "<leader>gS", gs.stage_buffer, desc = "git: stage" },
+        { "<leader>gR", gs.reset_buffer, desc = "git: reset" },
 
         -- diff
-        { "<leader>gd",  gs.diffthis,         desc = "git: diff" },
-        { "<leader>gD",  gs.diffthis,         desc = "git: diff all" },
-        { "<leader>gb",  gs.blame_line,       desc = "git: blame" },
+        { "<leader>gd", gs.diffthis, desc = "git: diff" },
+        { "<leader>gD", "<cmd>Gitsigns diffthis HEAD<cr>", desc = "git: diff against HEAD" },
+        { "<leader>gb", gs.blame_line, desc = "git: blame" },
 
         -- toggles
-        { "<leader>gtd", gs.toggle_deleted,   desc = "git: toggle deleted" },
+        { "<leader>gtd", gs.preview_hunk_inline, desc = "git: preview changes inline" },
         { "<leader>gtw", gs.toggle_word_diff, desc = "git: toggle word diff" },
-        { "<leader>gtl", gs.toggle_linehl,    desc = "git: toggle line highlight" },
-        { "<leader>gTL", gs.toggle_numhl,     desc = "git: toggle number highlight" },
-        { "<leader>gts", gs.toggle_signs,     desc = "git: toggle signs" },
-      })
-    end
+        { "<leader>gtl", gs.toggle_linehl, desc = "git: toggle line highlight" },
+        { "<leader>gTL", gs.toggle_numhl, desc = "git: toggle number highlight" },
+        { "<leader>gts", gs.toggle_signs, desc = "git: toggle signs" },
+      }, bufnr)
+    end,
   },
 }

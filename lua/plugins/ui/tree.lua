@@ -2,10 +2,10 @@ return {
   "nvim-tree/nvim-tree.lua",
 
   dependencies = { "nvim-mini/mini.icons" },
-  lazy = true,
+  cmd = { "NvimTreeOpen", "NvimTreeToggle", "NvimTreeFindFile", "NvimTreeFocus" },
 
   keys = {
-    { "<A-t>", "<cmd>NvimTreeToggle<cr>" },
+    { "<A-t>", "<cmd>NvimTreeToggle<cr>", desc = "tree: toggle" },
   },
 
   opts = {
@@ -62,14 +62,16 @@ return {
 
       float = {
         enable = true,
-        open_win_config = {
-          relative = "editor",
-          border = "none",
-          width = 32,
-          height = 80,
-          row = 0,
-          col = 0,
-        },
+        open_win_config = function()
+          return {
+            relative = "editor",
+            border = "none",
+            width = math.min(32, vim.o.columns),
+            height = math.max(1, vim.o.lines - vim.o.cmdheight - 2),
+            row = 0,
+            col = 0,
+          }
+        end,
       },
 
       preserve_window_proportions = true,

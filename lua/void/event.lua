@@ -1,27 +1,20 @@
 ---@class Void.event
 local M = {}
 
-function M.group(name, clear)
-  return vim.api.nvim_create_augroup("void.autocmd." .. name, {
-    clear = clear,
-  })
+function M.group(name)
+  return vim.api.nvim_create_augroup("void.autocmd." .. name, { clear = true })
 end
 
+-- Pass a shared group ID when several handlers belong to the same group.
 function M.on(event, callback, opts)
-  if opts then
-    if type(callback) ~= "string" then
-      assert(not opts.callback, "callback can only be specified once")
-      opts.callback = callback
-    else
-      assert(not opts.command, "callback can only be specified once")
-      opts.command = callback
-    end
+  opts = vim.tbl_extend(
+    "error",
+    opts or {},
+    type(callback) == "string" and { command = callback } or { callback = callback }
+  )
 
-    if type(opts.group) == "string" then
-      opts.group = M.group(opts.group, false)
-    end
-  else
-    opts = { callback = callback }
+  if type(opts.group) == "string" then
+    opts.group = M.group(opts.group)
   end
 
   return vim.api.nvim_create_autocmd(event, opts)

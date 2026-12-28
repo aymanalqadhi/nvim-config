@@ -4,8 +4,6 @@ vim.filetype.add({
     cel = "cel",
     fga = "fga",
     ftl = "freemarker",
-    -- sql = "sql.postgres",
-    -- plsql = "sql.plpgsql",
   },
   filename = {
     -- buf
@@ -23,12 +21,12 @@ vim.filetype.add({
     -- Gitlab CI
     [".*%.gitlab%-ci%.ya?ml"] = "yaml.gitlab",
     -- Copybara
-    [".*%.bara.sky"] = "copybara",
+    [".*%.bara%.sky"] = "copybara",
     -- Bazelrc
     [".*%.bazelrc"] = "bazelrc",
-    ["%.bazelrc%.(%w+)"] = "bazelrc",
+    ["%.bazelrc%..+"] = "bazelrc",
     -- OpenFGA
-    [".*%.fga.ya?ml"] = "yaml.fga",
+    [".*%.fga%.ya?ml"] = "yaml.fga",
   },
 })
 
@@ -36,5 +34,3 @@ vim.treesitter.language.register("fga", "fga")
 vim.treesitter.language.register("cel", "cel")
 vim.treesitter.language.register("starlark", { "copybara" })
 vim.treesitter.language.register("yaml", { "buf-config" })
--- vim.treesitter.language.register("postgres", { "sql.postgres" })
--- vim.treesitter.language.register("plpgsql", { "sql.plpgsql" })

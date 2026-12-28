@@ -2,60 +2,18 @@
 ---@class Void.keymap
 local M = {}
 
----@class VoidMapping
+---@class VoidMapping : vim.keymap.set.Opts
+---@field [1] string
+---@field [2] string|function
+---@field mode? string|string[]
 
-local function prepare_mapping(map)
-  local rhs = table.remove(map, 2)
-  local lhs = table.remove(map, 1)
-  local mode = nil
-
-  if map.mode then
-    mode = map.mode
-    map.mode = nil
-  end
-
-  if map.expr and map.replace_keycodes ~= false then
-    map.replace_keycodes = true
-  end
-
-  if map.remap == nil then
-    map.noremap = true
-  else
-    map.noremap = not map.remap
-    map.remap = nil
-  end
-
-  if type(rhs) == "function" then
-    map.callback = rhs
-    rhs = ""
-  end
-
-  return mode or { "n" }, lhs, rhs, map
-end
-
---- Globally applies a list of key mappings.
----@param maps VoidMapping[] Mappings to set.
-function M.set(maps)
-  local length = #maps
-
-  for i = 1, length do
-    local mode, lhs, rhs, opts = prepare_mapping(maps[i])
-    for _, m in ipairs(mode) do
-      vim.api.nvim_set_keymap(m, lhs, rhs, opts)
-    end
-  end
-end
-
---- Applies a list of key mappings to a specific buffer.
----@param maps VoidMapping[] Mappings to set.
-function M.buf_set(bufnr, maps)
-  local length = #maps
-
-  for i = 1, length do
-    local mode, lhs, rhs, opts = prepare_mapping(maps[i])
-    for _, m in ipairs(mode) do
-      vim.api.nvim_buf_set_keymap(bufnr, m, lhs, rhs, opts)
-    end
+---@param maps VoidMapping[]
+---@param bufnr? integer
+function M.set(maps, bufnr)
+  for _, map in ipairs(maps) do
+    local opts = vim.tbl_extend("force", map, { buffer = bufnr })
+    opts[1], opts[2], opts.mode = nil, nil, nil
+    vim.keymap.set(map.mode or "n", map[1], map[2], opts)
   end
 end
 

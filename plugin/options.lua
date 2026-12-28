@@ -5,6 +5,7 @@ opt.clipboard = "unnamedplus"
 opt.mouse = "a"
 opt.formatoptions:remove("o")
 opt.exrc = true
+opt.autoread = true
 
 -- behaviour
 opt.inccommand = "split"
@@ -23,7 +24,6 @@ opt.whichwrap:append("<>[]hl")
 opt.confirm = true
 opt.ignorecase = true
 opt.smartcase = true
-opt.expandtab = true
 opt.smartindent = true
 opt.wrap = false
 opt.number = true
@@ -36,7 +36,7 @@ opt.shortmess:append({ W = true, I = true, c = true, C = true })
 opt.tabstop = 4
 opt.shiftround = true
 opt.shiftwidth = 4
-opt.softtabstop = 4
+opt.softtabstop = -1 -- follow each filetype's shiftwidth
 opt.expandtab = true
 opt.foldcolumn = "1"
 opt.foldlevel = 99

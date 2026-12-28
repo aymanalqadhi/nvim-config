@@ -7,11 +7,6 @@ return {
     local wk = require("which-key")
 
     wk.setup({
-      replace = {
-        ["<space>"] = "SPC",
-        ["<cr>"] = "RET",
-        ["<tab>"] = "TAB",
-      },
       icons = {
         breadcrumb = "➜",
         separator = "",
@@ -33,12 +28,15 @@ return {
     })
 
     wk.add({
-      { "<leader>d",      group = "+dap" },
-      { "<leader>f",      group = "+find" },
-      { "<leader>fg",     group = "+git" },
-      { "<leader>g",      group = "+git" },
-      { "<leader>l",      group = "+lsp" },
-      { "<leader>t",      group = "+treesitter" },
+      { "<leader>c", group = "+format" },
+      { "<leader>d", group = "+dap" },
+      { "<leader>f", group = "+find" },
+      { "<leader>fg", group = "+git" },
+      { "<leader>g", group = "+git" },
+      { "<leader>l", group = "+lsp" },
+      { "<leader>t", group = "+treesitter" },
+      { "<leader>ts", group = "+swap" },
+      { "<leader>T", group = "+tab" },
 
       -- lang
       { "<localleader>r", group = "+rust" },
@@ -46,8 +44,8 @@ return {
       { "<localleader>c", group = "+cpp" },
 
       -- editor
-      { "<leader>b",      group = "+buffer" },
-      { "<leader>w",      group = "+window" },
+      { "<leader>b", group = "+buffer" },
+      { "<leader>w", group = "+window" },
     })
   end,
 }
