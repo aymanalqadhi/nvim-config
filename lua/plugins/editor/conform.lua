@@ -1,4 +1,4 @@
-local enable_autofmt = true
+local prettier = { "prettierd", "prettier", stop_after_first = true }
 
 return {
   "stevearc/conform.nvim",
@@ -9,10 +9,7 @@ return {
     {
       "<leader>cf",
       function()
-        require("conform").format({
-          async = true,
-          lsp_fallback = true,
-        })
+        require("conform").format({ async = true, lsp_format = "fallback" })
       end,
       mode = { "n", "v" },
       desc = "conform: format",
@@ -31,25 +28,33 @@ return {
     {
       "<leader>ct",
       function()
-        enable_autofmt = not enable_autofmt
+        vim.g.disable_autoformat = not vim.g.disable_autoformat
+        vim.notify("Format on save: " .. (vim.g.disable_autoformat and "off" or "on"))
       end,
       desc = "conform: toggle auto format",
     },
   },
 
   opts = {
+    format_on_save = function(buf)
+      if not vim.g.disable_autoformat and not vim.b[buf].disable_autoformat then
+        return { timeout_ms = 1000, lsp_format = "fallback" }
+      end
+    end,
     formatters_by_ft = {
-      -- cmake = { "cmake_format" },
       bzl = { "buildifier" },
       starlark = { "buildifier" },
       copybara = { "buildifier" },
-      javascript = { "prettierd", "prettier" },
-      json = { "prettierd", "prettier" },
+      javascript = prettier,
+      javascriptreact = prettier,
+      json = prettier,
+      jsonc = prettier,
       lua = { "stylua" },
       python = { "isort", "black" },
       sql = { "sqlfluff" },
-      typescript = { "prettierd", "prettier" },
-      yaml = { "prettierd", "prettier", "yamlfmt" },
+      typescript = prettier,
+      typescriptreact = prettier,
+      yaml = { "prettierd", "prettier", "yamlfmt", stop_after_first = true },
     },
     formatters = {
       injected = {
@@ -60,17 +65,4 @@ return {
       },
     },
   },
-
-  config = function(_, opts)
-    require("conform").setup(opts)
-
-    void.event.on("BufWritePre", function(args)
-      if enable_autofmt then
-        require("conform").format({
-          bufnr = args.buf,
-          lsp_fallback = true,
-        })
-      end
-    end)
-  end,
 }

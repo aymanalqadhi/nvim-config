@@ -1,21 +1,22 @@
+local linters_by_ft = {
+  lua = { "selene" },
+  sql = { "sqlfluff" },
+  bzl = { "buildifier" },
+  copybara = { "buildifier" },
+  starlark = { "buildifier" },
+}
+
 return {
   "mfussenegger/nvim-lint",
 
-  dependencies = { "williamboman/mason.nvim" },
+  dependencies = { "mason-org/mason.nvim" },
 
-  event = { "BufWritePre" },
+  ft = vim.tbl_keys(linters_by_ft),
 
   config = function()
     local lint = require("lint")
 
-    --
-    -- override args
-    --
-
-    -- sqlfluff
-    lint.linters.sqlfluff.args = { "lint", "--format=json" }
-
-    -- buildifier
+    -- Respect the project's warning policy.
     lint.linters.buildifier.args = vim
       .iter(lint.linters.buildifier.args)
       :filter(function(a)
@@ -23,63 +24,30 @@ return {
       end)
       :totable()
 
-    ---
-    --- linters
-    ---
-    local linters_by_ft = {
-      lua = {
-        {
-          "selene",
-          cwd = function(args)
-            return vim.fs.root(args.file, "selene.toml")
-          end,
-          require_cwd = false,
-        },
-      },
-      sql = {
-        {
-          "sqlfluff",
-          cwd = function(args)
-            return vim.fs.root(args.file, { ".sqlfluff" })
-          end,
-          require_cwd = true,
-        },
-      },
-      bzl = {
-        {
-          "buildifier",
-          cwd = function(args)
-            return vim.fs.root(
-              args.file,
-              { "MODULE.bazel", "WORKSPACE.bazel", "WORKSPACE", "BUILD.bazel", "BUILD" }
-            )
-          end,
-        },
-      },
-      copybara = {
-        {
-          "buildifier",
-        },
-      },
+    lint.linters_by_ft = linters_by_ft
+    local roots = {
+      lua = "selene.toml",
+      sql = ".sqlfluff",
+      bzl = { "MODULE.bazel", "WORKSPACE.bazel", "WORKSPACE", "BUILD.bazel", "BUILD" },
     }
-
-    ---
-    --- event listener
-    ---
     void.event.on({ "BufEnter", "BufWritePost" }, function(args)
       local ft = vim.bo[args.buf].filetype
-      local linters = linters_by_ft[ft]
-
-      if not linters or #linters == 0 then
+      if not lint.linters_by_ft[ft] or vim.bo[args.buf].buftype ~= "" then
         return
       end
 
-      for _, linter in ipairs(linters) do
-        local cwd = linter.cwd and linter.cwd(args)
-        if cwd or not linter.require_cwd then
-          require("lint").try_lint(linter[1], { cwd = cwd })
-        end
+      local cwd = roots[ft] and vim.fs.root(args.buf, roots[ft])
+      if ft == "sql" and not cwd then
+        return
       end
-    end)
+      vim.api.nvim_buf_call(args.buf, function()
+        lint.try_lint(nil, {
+          cwd = cwd,
+          filter = function(linter)
+            return vim.fn.executable(linter.cmd) == 1
+          end,
+        })
+      end)
+    end, { group = "lint" })
   end,
 }
