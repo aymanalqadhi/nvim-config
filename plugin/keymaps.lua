@@ -1,9 +1,9 @@
 void.keymap.set({
   -- window navigation
-  { "<m-h>", "<c-w><c-h>", desc = "win: left" },
-  { "<m-j>", "<c-w><c-j>", desc = "win: down" },
-  { "<m-k>", "<c-w><c-k>", desc = "win: up" },
-  { "<m-l>", "<c-w><c-l>", desc = "win: right" },
+  { "<c-h>", "<c-w><c-h>", desc = "win: left" },
+  { "<c-j>", "<c-w><c-j>", desc = "win: down" },
+  { "<c-k>", "<c-w><c-k>", desc = "win: up" },
+  { "<c-l>", "<c-w><c-l>", desc = "win: right" },
 
   -- window resizing
   { "<c-right>", "<cmd>vert resize +1<cr>", desc = "win: wider" },
@@ -42,6 +42,16 @@ void.keymap.set({
 
   -- clear `hlsearch` with `esc`
   { "<esc>", "<cmd>nohlsearch<cr><esc>", desc = "clear `hlsearch`" },
+
+  -- clear multicursor selection
+  {
+    "qq",
+    function()
+      local mc_ns = vim.api.nvim_create_namespace("nvim.multicursor")
+      vim.api.nvim_buf_clear_namespace(0, mc_ns, 0, -1)
+    end,
+    desc = "multicursor: clear",
+  },
 
   -- better visual-mode indentation
   { "<", "<gv", desc = "indent: left", mode = { "v" } },

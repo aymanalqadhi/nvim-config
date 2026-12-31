@@ -139,7 +139,7 @@ return {
 
       local xo = { "x", "o" }
       local nxo = { "n", "x", "o" }
-      local objects = { b = "block", t = "class", f = "function", p = "parameter", v = "variable" }
+      local objects = { b = "block", t = "class", f = "function", a = "parameter", v = "variable" }
 
       for key, name in pairs(objects) do
         vim.keymap.set(xo, "a" .. key, function()
@@ -150,7 +150,7 @@ return {
         end, { desc = "ts(select): inside " .. name })
       end
 
-      for _, key in ipairs({ "t", "f", "p" }) do
+      for _, key in ipairs({ "t", "f", "a" }) do
         local name = objects[key]
         vim.keymap.set(nxo, "]" .. key, function()
           ts_move.goto_next_start("@" .. name .. ".outer", "textobjects")
@@ -160,7 +160,7 @@ return {
         end, { desc = "ts(move): previous " .. name })
       end
 
-      for _, key in ipairs({ "f", "p" }) do
+      for _, key in ipairs({ "f", "a" }) do
         local name = objects[key]
         vim.keymap.set("n", "<leader>ts" .. key, function()
           ts_swap.swap_next("@" .. name .. ".inner")
