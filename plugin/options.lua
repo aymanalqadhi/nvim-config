@@ -1,64 +1,61 @@
-local opt = vim.opt
-
 -- system integration
-opt.clipboard = "unnamedplus"
-opt.mouse = "a"
-opt.formatoptions:remove("o")
-opt.exrc = true
-opt.autoread = true
+vim.opt.mouse = "a"
+vim.opt.formatoptions:remove("o")
+vim.opt.exrc = true
+vim.opt.autoread = true
 
 -- behaviour
-opt.inccommand = "split"
-opt.splitbelow = true
-opt.splitright = true
-opt.splitkeep = "screen"
-opt.undofile = true
-opt.undolevels = 10000
-opt.shada = { "'10", "<0", "s10", "h" }
-opt.timeout = true
-opt.timeoutlen = 300
-opt.updatetime = 300
-opt.whichwrap:append("<>[]hl")
+vim.opt.inccommand = "split"
+vim.opt.splitbelow = true
+vim.opt.splitright = true
+vim.opt.splitkeep = "screen"
+vim.opt.undofile = true
+vim.opt.undolevels = 10000
+vim.opt.shada = { "'10", "<0", "s10", "h" }
+vim.opt.timeout = true
+vim.opt.timeoutlen = 300
+vim.opt.updatetime = 300
+vim.opt.whichwrap:append("<>[]hl")
 
 -- editing
-opt.confirm = true
-opt.ignorecase = true
-opt.smartcase = true
-opt.smartindent = true
-opt.wrap = false
-opt.number = true
-opt.relativenumber = true
-opt.scrolloff = 4
-opt.sidescrolloff = 8
-opt.smoothscroll = true
-opt.completeopt = { "menu", "menuone", "noselect" }
-opt.shortmess:append({ W = true, I = true, c = true, C = true })
-opt.tabstop = 4
-opt.shiftround = true
-opt.shiftwidth = 4
-opt.softtabstop = -1 -- follow each filetype's shiftwidth
-opt.expandtab = true
-opt.foldcolumn = "1"
-opt.foldlevel = 99
-opt.foldlevelstart = 99
-opt.foldenable = true
-opt.spelllang = { "en" }
+vim.opt.confirm = true
+vim.opt.ignorecase = true
+vim.opt.smartcase = true
+vim.opt.smartindent = true
+vim.opt.wrap = false
+vim.opt.number = true
+vim.opt.relativenumber = true
+vim.opt.scrolloff = 4
+vim.opt.sidescrolloff = 8
+vim.opt.smoothscroll = true
+vim.opt.completeopt = { "menu", "menuone", "noselect" }
+vim.opt.shortmess:append({ W = true, I = true, c = true, C = true })
+vim.opt.tabstop = 4
+vim.opt.shiftround = true
+vim.opt.shiftwidth = 4
+vim.opt.softtabstop = -1 -- follow each filetype's shiftwidth
+vim.opt.expandtab = true
+vim.opt.foldcolumn = "1"
+vim.opt.foldlevel = 99
+vim.opt.foldlevelstart = 99
+vim.opt.foldenable = true
+vim.opt.spelllang = { "en" }
 
 -- appearance
-opt.title = true
-opt.termguicolors = true
-opt.winblend = 10
-opt.pumblend = 10
-opt.pumheight = 12
-opt.signcolumn = "yes"
-opt.colorcolumn = "80"
-opt.cursorline = true
-opt.cursorcolumn = true
-opt.showmode = false
-opt.cmdheight = 1
-opt.conceallevel = 3
-opt.visualbell = true
-opt.fillchars = {
+vim.opt.title = true
+vim.opt.termguicolors = true
+vim.opt.winblend = 10
+vim.opt.pumblend = 10
+vim.opt.pumheight = 12
+vim.opt.signcolumn = "yes"
+vim.opt.colorcolumn = "80"
+vim.opt.cursorline = true
+vim.opt.cursorcolumn = true
+vim.opt.showmode = false
+vim.opt.cmdheight = 1
+vim.opt.conceallevel = 3
+vim.opt.visualbell = true
+vim.opt.fillchars = {
   eob = " ",
   fold = " ",
   foldclose = "",
@@ -68,8 +65,8 @@ opt.fillchars = {
   diff = "╱",
   vert = "▏",
 }
-opt.list = true
-opt.listchars = {
+vim.opt.list = true
+vim.opt.listchars = {
   space = " ",
   trail = "⋅",
   tab = "  ▸",
