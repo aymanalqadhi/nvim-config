@@ -1,9 +1,9 @@
 void.keymap.set({
   -- window navigation
-  { "<c-h>", "<c-w><c-h>", desc = "win: left" },
-  { "<c-j>", "<c-w><c-j>", desc = "win: down" },
-  { "<c-k>", "<c-w><c-k>", desc = "win: up" },
-  { "<c-l>", "<c-w><c-l>", desc = "win: right" },
+  { "<m-h>", "<c-w><c-h>", desc = "win: left" },
+  { "<m-j>", "<c-w><c-j>", desc = "win: down" },
+  { "<m-k>", "<c-w><c-k>", desc = "win: up" },
+  { "<m-l>", "<c-w><c-l>", desc = "win: right" },
 
   -- window resizing
   { "<c-right>", "<cmd>vert resize +1<cr>", desc = "win: wider" },
